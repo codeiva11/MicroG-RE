@@ -463,7 +463,11 @@ object AppUpdater {
             // Drop a stale cached APK for a different version before downloading.
             if (target.exists()) target.delete()
             prefs(activity).edit().remove(PREFS_CACHED_UPDATE_VERSION).apply()
-            val file = downloadUrlCancellable(update.assetUrl, target, { false }) {}
+            // onConnectionCreated passed positionally: upstream added an
+            // onProgress parameter after it, so the old trailing-lambda form
+            // `... { false }) {}` would bind {} to onProgress instead and fail
+            // to compile (no value for onConnectionCreated).
+            val file = downloadUrlCancellable(update.assetUrl, target, { false }, {})
             if (file != null && isVerifiedUpdateApk(activity, file, update.assetUrl)) {
                 prefs(activity).edit().putString(PREFS_CACHED_UPDATE_VERSION, update.version).apply()
                 runOnUiThread(activity) {
