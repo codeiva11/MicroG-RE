@@ -102,7 +102,17 @@ jobs:
           # every merge (clean or conflict-resolved), before the push decision: if the
           # URL was restored, put it back and fold the fix into the sync commit.
           # Deliberately NOT merge=ours on AppUpdater.kt: upstream updater
-          # improvements must keep flowing in; only the release-source URL is ours.
+          # improvements must keep flowing in. The fork's differences in this
+          # file are NOT only the release-source URL: it also carries SHA-256
+          # digest verification (isVerifiedUpdateApk) and the silent background
+          # download (maybeSilentDownloadThenPrompt / showReadyToInstallDialog).
+          # So an AppUpdater.kt conflict must NEVER be resolved wholesale with
+          # --ours or --theirs (either side loses real features); hand-merge it
+          # and let this URL guard below re-apply the fork URL afterwards.
+          # (2026-11-28: upstream's BottomSheet rewrite conflicted here; the
+          # manual merge kept both sides + adapted showReadyToInstallDialog to
+          # the new layout, which dropped update_message and made
+          # update_notes_scroll a NestedScrollView.)
           if grep -q 'MorpheApp/MicroG-RE' play-services-core/src/main/kotlin/org/microg/gms/ui/updater/AppUpdater.kt; then
             echo "Upstream updater URL detected after merge, restoring fork URL..."
             sed -i 's|MorpheApp/MicroG-RE|codeiva11/MicroG-RE|g' play-services-core/src/main/kotlin/org/microg/gms/ui/updater/AppUpdater.kt
