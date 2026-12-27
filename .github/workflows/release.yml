@@ -13,6 +13,14 @@ on:
       - '.gitignore'
       - 'microg-release.json'
 
+# Never run two releases of the same ref in parallel: both would publish the
+# same version and race on the microg-release.json commit (run #32 failed
+# exactly that way). Queue instead; back_merge.yml uses the same group name
+# for dev so a back merge never pushes while a dev release is publishing.
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build:
     name: "Release build"
