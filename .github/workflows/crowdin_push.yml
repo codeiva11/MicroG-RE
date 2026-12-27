@@ -16,8 +16,18 @@ jobs:
   push:
     name: Push strings
     runs-on: ubuntu-latest
+    env:
+      HAS_CROWDIN_TOKEN: ${{ secrets.CROWDIN_PERSONAL_TOKEN != '' }}
     steps:
+      - name: Check Crowdin token
+        id: crowdin_check
+        run: |
+          echo "has_crowdin_token=$HAS_CROWDIN_TOKEN" >> "$GITHUB_OUTPUT"
+          if [ "$HAS_CROWDIN_TOKEN" != "true" ]; then
+            echo "::warning::CROWDIN_PERSONAL_TOKEN secret is not set in this fork; skipping Crowdin. Translations arrive via upstream sync."
+          fi
       - name: Checkout dev
+        if: env.HAS_CROWDIN_TOKEN == 'true'
         uses: actions/checkout@v7
         with:
           ref: dev
@@ -25,6 +35,7 @@ jobs:
           clean: true
 
       - name: Push strings
+        if: env.HAS_CROWDIN_TOKEN == 'true'
         uses: crowdin/github-action@v3
         with:
           config: crowdin.yml
