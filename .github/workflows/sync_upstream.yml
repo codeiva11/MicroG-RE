@@ -80,6 +80,15 @@ jobs:
             # their version would drop the fork signing flow, so keep ours.
             resolve_ours .github/workflows/release.yml
 
+            # Fork build triggers (push/PR) and the v-prefixed-tag release-json
+            # script are fork customisations; upstream versions would drop them.
+            resolve_ours .github/workflows/build.yml
+            resolve_ours .github/scripts/publish-release-json.sh
+
+            # microg-release.json on fork main must point at fork assets. Upstream's
+            # copy points at upstream-signed APKs, which can never install over ours.
+            resolve_ours microg-release.json
+
             # Never commit conflict markers: if anything is still conflicted,
             # abort the merge and fail loudly instead of pushing broken files.
             if git ls-files --unmerged | grep -q .; then
@@ -113,9 +122,20 @@ jobs:
           # manual merge kept both sides + adapted showReadyToInstallDialog to
           # the new layout, which dropped update_message and made
           # update_notes_scroll a NestedScrollView.)
-          if grep -q 'MorpheApp/MicroG-RE' play-services-core/src/main/kotlin/org/microg/gms/ui/updater/AppUpdater.kt; then
+          # A clean merge also brings upstream's microg-release.json (upstream-signed
+          # asset URLs). Restore the fork's copy; the release workflow republishes it
+          # after the next fork release.
+          if git cat-file -e "$CURRENT_COMMIT:microg-release.json" 2>/dev/null; then
+            git checkout "$CURRENT_COMMIT" -- microg-release.json
+            git add microg-release.json
+            git commit -m "chore: keep fork microg-release.json" || true
+          fi
+
+          if grep -q 'RELEASE_JSON_URL.*MorpheApp/MicroG-RE' play-services-core/src/main/kotlin/org/microg/gms/ui/updater/AppUpdater.kt; then
             echo "Upstream updater URL detected after merge, restoring fork URL..."
-            sed -i 's|MorpheApp/MicroG-RE|codeiva11/MicroG-RE|g' play-services-core/src/main/kotlin/org/microg/gms/ui/updater/AppUpdater.kt
+            sed -i '/RELEASE_JSON_URL/s|MorpheApp/MicroG-RE|codeiva11/MicroG-RE|' play-services-core/src/main/kotlin/org/microg/gms/ui/updater/AppUpdater.kt
+            # The fork releases everything from main; both channels read main.
+            sed -i 's|private const val PRERELEASE_BRANCH = "dev"|private const val PRERELEASE_BRANCH = "main"|' play-services-core/src/main/kotlin/org/microg/gms/ui/updater/AppUpdater.kt
             git add play-services-core/src/main/kotlin/org/microg/gms/ui/updater/AppUpdater.kt
             git commit -m "chore: keep in-app updater pointed at fork releases" || true
           fi

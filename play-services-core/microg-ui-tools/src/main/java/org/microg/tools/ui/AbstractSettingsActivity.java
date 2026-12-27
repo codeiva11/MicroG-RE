@@ -22,7 +22,6 @@ public abstract class AbstractSettingsActivity extends AppCompatActivity {
     protected int preferencesResource = 0;
     private ViewGroup customBarContainer;
     protected int customBarLayout = 0;
-    protected SwitchBar switchBar;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -35,8 +34,6 @@ public abstract class AbstractSettingsActivity extends AppCompatActivity {
         if (showHomeAsUp) {
             Objects.requireNonNull(getSupportActionBar()).setDisplayHomeAsUpEnabled(true);
         }
-
-        switchBar = (SwitchBar) findViewById(R.id.switch_bar);
 
         customBarContainer = (ViewGroup) findViewById(R.id.custom_bar);
         if (customBarLayout != 0) {
@@ -53,6 +50,8 @@ public abstract class AbstractSettingsActivity extends AppCompatActivity {
         NestedScrollView nestedScrollView = findViewById(R.id.nested_scroll_view);
         WindowInsetsHelper.applySettingsInsets(findViewById(R.id.root_layout), nestedScrollView, fab);
         WindowInsetsHelper.shrinkFabOnScroll(nestedScrollView, fab);
+        FrostedDrawable.applyAppBar(findViewById(R.id.app_bar), nestedScrollView);
+        FrostedDrawable.applyFab(fab, nestedScrollView);
     }
 
     public void setCustomBarLayout(int layout) {
@@ -61,10 +60,6 @@ public abstract class AbstractSettingsActivity extends AppCompatActivity {
             customBarContainer.removeAllViews();
             customBarContainer.addView(getLayoutInflater().inflate(customBarLayout, customBarContainer, false));
         }
-    }
-
-    public SwitchBar getSwitchBar() {
-        return switchBar;
     }
 
     public void replaceFragment(Fragment fragment) {

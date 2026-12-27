@@ -39,13 +39,16 @@ val TWO_STATE_SETTINGS = listOf(
     Auth.STRIP_DEVICE_NAME,
     Auth.TWO_STEP_VERIFICATION,
     Auth.FIND_DEVICES,
+    // RE changes start
+    Auth.TRUST_PACKAGE_OVERRIDE_REQUEST,
+    // RE changes end
 )
 
 class PrivacyFragment : PreferenceFragmentCompat() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        view.setBackgroundColor(MaterialColors.getColor(view, android.R.attr.colorBackground))
+        view.setBackgroundColor(MaterialColors.getColor(view, org.microg.gms.base.core.R.attr.colorSettingsPage))
     }
 
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {

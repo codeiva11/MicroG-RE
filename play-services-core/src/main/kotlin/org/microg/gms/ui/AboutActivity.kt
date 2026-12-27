@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2026 Morphe.
+ * https://github.com/MorpheApp/MicroG-RE/pull/373
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -28,6 +29,7 @@ import androidx.core.text.BidiFormatter
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.google.android.gms.R
+import com.google.android.material.color.MaterialColors
 import org.microg.gms.ui.updater.AppUpdater
 import org.microg.tools.ui.WindowInsetsHelper
 
@@ -45,7 +47,7 @@ class AboutActivity : AppCompatActivity() {
         // Content scrolls under the transparent status bar; this strip keeps the clock and
         // icons readable by covering it with the page background.
         val statusBarScrim = View(this).apply {
-            resolveColor(android.R.attr.colorBackground)?.let { setBackgroundColor(it) }
+            setBackgroundColor(MaterialColors.getColor(this@AboutActivity, org.microg.gms.base.core.R.attr.colorSettingsPage, "colorSettingsPage"))
         }
         root.addView(container, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
         root.addView(statusBarScrim, FrameLayout.LayoutParams(MATCH_PARENT, 0, Gravity.TOP))

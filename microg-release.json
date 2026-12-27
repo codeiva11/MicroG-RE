@@ -1,0 +1,38 @@
+{
+  "created_at": "2026-11-28T20:56:27",
+  "description": "**Full Changelog**: https://github.com/codeiva11/MicroG-RE/compare/v7.4.1-dev.1...v7.4.1-dev.3",
+  "download_url": "https://github.com/codeiva11/MicroG-RE/releases/download/v7.4.1-dev.3/microg-7.4.1-dev.3.apk",
+  "version": "7.4.1-dev.3",
+  "assets": [
+    {
+      "name": "microg-7.4.1-dev.3-icon-arm64-v8a.apk",
+      "download_url": "https://github.com/codeiva11/MicroG-RE/releases/download/v7.4.1-dev.3/microg-7.4.1-dev.3-icon-arm64-v8a.apk",
+      "size": 46048203
+    },
+    {
+      "name": "microg-7.4.1-dev.3-icon-armeabi-v7a.apk",
+      "download_url": "https://github.com/codeiva11/MicroG-RE/releases/download/v7.4.1-dev.3/microg-7.4.1-dev.3-icon-armeabi-v7a.apk",
+      "size": 43840473
+    },
+    {
+      "name": "microg-7.4.1-dev.3-noicon-arm64-v8a.apk",
+      "download_url": "https://github.com/codeiva11/MicroG-RE/releases/download/v7.4.1-dev.3/microg-7.4.1-dev.3-noicon-arm64-v8a.apk",
+      "size": 46048203
+    },
+    {
+      "name": "microg-7.4.1-dev.3-noicon-armeabi-v7a.apk",
+      "download_url": "https://github.com/codeiva11/MicroG-RE/releases/download/v7.4.1-dev.3/microg-7.4.1-dev.3-noicon-armeabi-v7a.apk",
+      "size": 43840473
+    },
+    {
+      "name": "microg-7.4.1-dev.3-noicon.apk",
+      "download_url": "https://github.com/codeiva11/MicroG-RE/releases/download/v7.4.1-dev.3/microg-7.4.1-dev.3-noicon.apk",
+      "size": 113482303
+    },
+    {
+      "name": "microg-7.4.1-dev.3.apk",
+      "download_url": "https://github.com/codeiva11/MicroG-RE/releases/download/v7.4.1-dev.3/microg-7.4.1-dev.3.apk",
+      "size": 113482303
+    }
+  ]
+}

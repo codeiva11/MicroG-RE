@@ -1,5 +1,6 @@
 /*
  * Copyright (C) 2026 Morphe.
+ * https://github.com/MorpheApp/MicroG-RE/pull/373
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -16,6 +17,7 @@
 
 package org.microg.gms.ui.updater
 
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.os.Handler
 import android.os.Looper
@@ -48,6 +50,7 @@ internal class DownloadProgressDialog(
     private val expectedSize: Long,
     onCancel: () -> Unit,
 ) {
+    @SuppressLint("InflateParams")
     private val view: View = activity.layoutInflater.inflate(R.layout.dialog_update_progress, null)
     private val bar: LinearProgressIndicator = view.findViewById(R.id.update_progress_bar)
     private val sizeText: TextView = view.findViewById(R.id.update_progress_size)
@@ -90,7 +93,8 @@ internal class DownloadProgressDialog(
 
     fun dismiss() {
         handler.removeCallbacksAndMessages(null)
-        if (dialog.isShowing && !activity.isFinishing) dialog.dismiss()
+        // The window of a destroyed activity is already gone, and dismissing it again crashes.
+        if (dialog.isShowing && !activity.isFinishing && !activity.isDestroyed) dialog.dismiss()
     }
 
     /** Download thread callback. [reportedTotal] is the Content-Length, or -1 if unknown. */

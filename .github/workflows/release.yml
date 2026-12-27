@@ -11,6 +11,7 @@ on:
     paths-ignore:
       - '**.md'
       - '.gitignore'
+      - 'microg-release.json'
 
 jobs:
   build:
@@ -200,6 +201,18 @@ jobs:
             dist/*.apk
             dist/*.sha256
           generate_release_notes: true
+
+      # The in-app updater reads microg-release.json from main (no GitHub API, no rate
+      # limit). Publish it only after the release exists, pointing at this fork's assets.
+      - name: "Publish microg-release.json"
+        if: github.ref == 'refs/heads/main'
+        env:
+          GITHUB_REF_NAME: main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          echo "MicroG-RE v${{ steps.version.outputs.tag }}" > "$RUNNER_TEMP/release-notes.md"
+          .github/scripts/publish-release-json.sh "${{ steps.version.outputs.tag }}" "$RUNNER_TEMP/release-notes.md" dist/*.apk
 
       - name: "Upload APK (universal icon)"
         uses: actions/upload-artifact@v7

@@ -18,7 +18,6 @@ package org.microg.tools.ui;
 
 import android.content.Context;
 import android.content.Intent;
-import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.provider.Settings;
@@ -28,6 +27,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -37,6 +37,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 
+import com.google.android.material.button.MaterialButton;
 import com.google.android.material.color.MaterialColors;
 import com.google.android.material.listitem.ListItemLayout;
 
@@ -94,7 +95,7 @@ public abstract class AbstractAboutFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        view.setBackgroundColor(MaterialColors.getColor(view, android.R.attr.colorBackground));
+        view.setBackgroundColor(MaterialColors.getColor(view, R.attr.colorSettingsPage));
     }
 
     public static String getAppVersion() {
@@ -128,7 +129,7 @@ public abstract class AbstractAboutFragment extends Fragment {
     }
 
     /**
-     * Colors the tile behind the MicroG RE logo as Morphe Manager sets off its own: the theme's
+     * Colors the tile behind the Morphe MicroG logo as Morphe Manager sets off its own: the theme's
      * text color, faint. The logo's cut-outs show the tile, so they read light in a light theme
      * and dark in a dark one. Used wherever the logo stands on a tile, the About page and the
      * update sheet.
@@ -173,19 +174,30 @@ public abstract class AbstractAboutFragment extends Fragment {
         aboutRoot.findViewById(R.id.morphe_contributors).setOnClickListener(v -> openContributors());
         aboutRoot.findViewById(R.id.morphe_supporters).setOnClickListener(v -> openSupporters());
 
+        // Two links per row, stacked when a label does not fit its half of the row (large system
+        // font or long translations), so labels are never broken in the middle of a word.
+        LinearLayout[] linkRows = {
+                aboutRoot.findViewById(R.id.about_links_row_1),
+                aboutRoot.findViewById(R.id.about_links_row_2),
+                aboutRoot.findViewById(R.id.about_links_row_3),
+        };
+        linkRows[0].addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
+            if (right - left != oldRight - oldLeft) {
+                // Not inline: the rows must not be changed while they are being laid out.
+                v.post(() -> updateLinkRows(linkRows, right - left));
+            }
+        });
+
         // Close behaves like system back, so it works wherever the page is hosted.
         aboutRoot.findViewById(R.id.about_close).setOnClickListener(v ->
                 requireActivity().getOnBackPressedDispatcher().onBackPressed());
 
-        // Close stays on screen, as on the contributors and supporters pages: on the page's own
-        // background, with the page fading out over a strip above it and scrolling on under it.
+        // Close stays on screen, as on the contributors and supporters pages, with the page
+        // scrolling on under it.
         View content = aboutRoot.findViewById(R.id.main_container);
-        View actions = aboutRoot.findViewById(R.id.about_actions);
         View buttons = aboutRoot.findViewById(R.id.about_buttons);
-        int background = MaterialColors.getColor(aboutRoot, android.R.attr.colorBackground);
-        buttons.setBackgroundColor(background);
-        aboutRoot.findViewById(R.id.about_actions_fade).setBackground(new GradientDrawable(
-                GradientDrawable.Orientation.TOP_BOTTOM, new int[]{background & 0x00FFFFFF, background}));
+        int page = MaterialColors.getColor(aboutRoot, R.attr.colorSettingsPage);
+        FrostedDrawable.applyPill(aboutRoot.findViewById(R.id.about_close_glass), aboutRoot.findViewById(R.id.about_scroll), page, page);
 
         // Full screen page: keep content clear of the system bars while scrolling under them, and
         // leave room at its end to bring the last of it out from under Close.
@@ -197,11 +209,11 @@ public abstract class AbstractAboutFragment extends Fragment {
         final int buttonsBottom = buttons.getPaddingBottom();
         ViewCompat.setOnApplyWindowInsetsListener(aboutRoot, (v, insets) -> {
             Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
-            content.setPadding(padLeft + bars.left, padTop + bars.top, padRight + bars.right, actions.getHeight());
+            content.setPadding(padLeft + bars.left, padTop + bars.top, padRight + bars.right, buttons.getHeight());
             buttons.setPadding(buttonsLeft + bars.left, buttons.getPaddingTop(), buttonsRight + bars.right, buttonsBottom + bars.bottom);
             return insets;
         });
-        actions.addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
+        buttons.addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
             if (bottom - top != oldBottom - oldTop) {
                 content.setPadding(content.getPaddingLeft(), content.getPaddingTop(), content.getPaddingRight(), bottom - top);
             }
@@ -243,6 +255,42 @@ public abstract class AbstractAboutFragment extends Fragment {
     /** Shows who supports Morphe. The app module lists them in the app; by default, the web page. */
     protected void openSupporters() {
         openUrl("https://opencollective.com/morpheapp");
+    }
+
+    /**
+     * Lays out each row of links side by side if every label fits on one line in half the row,
+     * otherwise one link per line in all rows, so the rows stay alike.
+     */
+    private void updateLinkRows(LinearLayout[] rows, int rowWidth) {
+        float density = getResources().getDisplayMetrics().density;
+        int gap = Math.round(8 * density);
+        boolean fits = true;
+        for (LinearLayout row : rows) {
+            for (int i = 0; i < row.getChildCount(); i++) {
+                MaterialButton button = (MaterialButton) row.getChildAt(i);
+                int textWidth = (rowWidth - gap) / 2 - button.getPaddingLeft() - button.getPaddingRight()
+                        - button.getIconSize() - button.getIconPadding();
+                if (button.getPaint().measureText(button.getText().toString()) > textWidth) {
+                    fits = false;
+                }
+            }
+        }
+
+        for (LinearLayout row : rows) {
+            if (row.getOrientation() == (fits ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL)) continue;
+            row.setOrientation(fits ? LinearLayout.HORIZONTAL : LinearLayout.VERTICAL);
+            for (int i = 0; i < row.getChildCount(); i++) {
+                View button = row.getChildAt(i);
+                LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) button.getLayoutParams();
+                params.width = fits ? 0 : ViewGroup.LayoutParams.MATCH_PARENT;
+                params.weight = fits ? 1 : 0;
+                // Halves have a gap of 8dp between them, lines have the same gap between them.
+                params.setMarginStart(fits && i == 1 ? gap / 2 : 0);
+                params.setMarginEnd(fits && i == 0 ? gap / 2 : 0);
+                params.topMargin = !fits && i == 1 ? gap : 0;
+                button.setLayoutParams(params);
+            }
+        }
     }
 
     private void bindLink(View root, int id, String url) {
