@@ -441,13 +441,19 @@ object AppUpdater {
         view.findViewById<android.widget.TextView>(R.id.update_version_to).text =
             "v" + update.version
         view.findViewById<android.view.View>(R.id.update_notes_header).visibility = android.view.View.GONE
-        // update_notes_scroll is a NestedScrollView in the new layout, not a ScrollView.
-        view.findViewById<android.view.View>(R.id.update_notes_scroll).visibility = android.view.View.GONE
+        view.findViewById<android.view.View>(R.id.update_notes_card).visibility = android.view.View.GONE
         view.findViewById<android.view.View>(R.id.update_prerelease_row).visibility = android.view.View.GONE
-        val dialog = MaterialAlertDialogBuilder(activity)
-            .setView(view)
-            .setOnDismissListener { isUpdateDialogShowing = false }
-            .create()
+        view.findViewById<android.view.View>(R.id.update_prerelease_badge).visibility = android.view.View.GONE
+        view.findViewById<android.view.View>(R.id.update_size).visibility = android.view.View.GONE
+        view.findViewById<android.view.View>(R.id.update_size_divider).visibility = android.view.View.GONE
+        // Same bottom sheet as showUpdateDialog; MaterialAlertDialogBuilder is gone upstream.
+        val dialog = BottomSheetDialog(activity)
+        org.microg.tools.ui.AbstractAboutFragment.applyLogoTile(view.findViewById(R.id.update_logo))
+        dialog.setContentView(view)
+        dialog.behavior.skipCollapsed = true
+        dialog.behavior.state = BottomSheetBehavior.STATE_EXPANDED
+        dialog.setOnDismissListener { isUpdateDialogShowing = false }
+        dismissWithActivity(activity, dialog)
         val installButton =
             view.findViewById<com.google.android.material.button.MaterialButton>(R.id.update_action_update)
         installButton.setText(R.string.update_ready_install)
