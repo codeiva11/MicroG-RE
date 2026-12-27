@@ -11,8 +11,20 @@ jobs:
     permissions:
       contents: write
     runs-on: ubuntu-latest
+    env:
+      HAS_CROWDIN_TOKEN: ${{ secrets.CROWDIN_PERSONAL_TOKEN != '' }}
+    outputs:
+      has_crowdin_token: ${{ steps.crowdin_check.outputs.has_crowdin_token }}
     steps:
+      - name: Check Crowdin token
+        id: crowdin_check
+        run: |
+          echo "has_crowdin_token=$HAS_CROWDIN_TOKEN" >> "$GITHUB_OUTPUT"
+          if [ "$HAS_CROWDIN_TOKEN" != "true" ]; then
+            echo "::warning::CROWDIN_PERSONAL_TOKEN secret is not set in this fork; skipping Crowdin. Translations arrive via upstream sync."
+          fi
       - name: Checkout dev
+        if: env.HAS_CROWDIN_TOKEN == 'true'
         uses: actions/checkout@v7
         with:
           ref: dev
@@ -20,9 +32,11 @@ jobs:
           clean: true
 
       - name: Reset Crowdin branch
+        if: env.HAS_CROWDIN_TOKEN == 'true'
         run: git push origin dev:crowdin --force
 
       - name: Pull strings from Crowdin
+        if: env.HAS_CROWDIN_TOKEN == 'true'
         uses: crowdin/github-action@v3
         with:
           config: crowdin.yml
@@ -38,7 +52,7 @@ jobs:
 
   merge:
     name: Squash merge Crowdin into Dev
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' && needs.pull.outputs.has_crowdin_token == 'true'
     needs: pull
     permissions:
       contents: write
