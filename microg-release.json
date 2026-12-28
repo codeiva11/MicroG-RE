@@ -1,37 +1,37 @@
 {
-  "created_at": "2026-12-27T20:43:02",
-  "description": "MicroG-RE v8.0.1-dev.1\n",
-  "download_url": "https://github.com/codeiva11/MicroG-RE/releases/download/v8.0.1-dev.1/microg-8.0.1-dev.1.apk",
-  "version": "8.0.1-dev.1",
+  "created_at": "2026-12-28T05:01:59",
+  "description": "MicroG-RE v8.0.1\n",
+  "download_url": "https://github.com/codeiva11/MicroG-RE/releases/download/v8.0.1/microg-8.0.1.apk",
+  "version": "8.0.1",
   "assets": [
     {
-      "name": "microg-8.0.1-dev.1-icon-arm64-v8a.apk",
-      "download_url": "https://github.com/codeiva11/MicroG-RE/releases/download/v8.0.1-dev.1/microg-8.0.1-dev.1-icon-arm64-v8a.apk",
+      "name": "microg-8.0.1-icon-arm64-v8a.apk",
+      "download_url": "https://github.com/codeiva11/MicroG-RE/releases/download/v8.0.1/microg-8.0.1-icon-arm64-v8a.apk",
       "size": 47366897
     },
     {
-      "name": "microg-8.0.1-dev.1-icon-armeabi-v7a.apk",
-      "download_url": "https://github.com/codeiva11/MicroG-RE/releases/download/v8.0.1-dev.1/microg-8.0.1-dev.1-icon-armeabi-v7a.apk",
+      "name": "microg-8.0.1-icon-armeabi-v7a.apk",
+      "download_url": "https://github.com/codeiva11/MicroG-RE/releases/download/v8.0.1/microg-8.0.1-icon-armeabi-v7a.apk",
       "size": 45134593
     },
     {
-      "name": "microg-8.0.1-dev.1-noicon-arm64-v8a.apk",
-      "download_url": "https://github.com/codeiva11/MicroG-RE/releases/download/v8.0.1-dev.1/microg-8.0.1-dev.1-noicon-arm64-v8a.apk",
+      "name": "microg-8.0.1-noicon-arm64-v8a.apk",
+      "download_url": "https://github.com/codeiva11/MicroG-RE/releases/download/v8.0.1/microg-8.0.1-noicon-arm64-v8a.apk",
       "size": 47366897
     },
     {
-      "name": "microg-8.0.1-dev.1-noicon-armeabi-v7a.apk",
-      "download_url": "https://github.com/codeiva11/MicroG-RE/releases/download/v8.0.1-dev.1/microg-8.0.1-dev.1-noicon-armeabi-v7a.apk",
+      "name": "microg-8.0.1-noicon-armeabi-v7a.apk",
+      "download_url": "https://github.com/codeiva11/MicroG-RE/releases/download/v8.0.1/microg-8.0.1-noicon-armeabi-v7a.apk",
       "size": 45134593
     },
     {
-      "name": "microg-8.0.1-dev.1-noicon.apk",
-      "download_url": "https://github.com/codeiva11/MicroG-RE/releases/download/v8.0.1-dev.1/microg-8.0.1-dev.1-noicon.apk",
+      "name": "microg-8.0.1-noicon.apk",
+      "download_url": "https://github.com/codeiva11/MicroG-RE/releases/download/v8.0.1/microg-8.0.1-noicon.apk",
       "size": 117889581
     },
     {
-      "name": "microg-8.0.1-dev.1.apk",
-      "download_url": "https://github.com/codeiva11/MicroG-RE/releases/download/v8.0.1-dev.1/microg-8.0.1-dev.1.apk",
+      "name": "microg-8.0.1.apk",
+      "download_url": "https://github.com/codeiva11/MicroG-RE/releases/download/v8.0.1/microg-8.0.1.apk",
       "size": 117889581
     }
   ]
