@@ -189,6 +189,45 @@ jobs:
         run: |
           cp "${{ steps.sign_noicon_armv7.outputs.signedFile }}" "dist/microg-${{ steps.version.outputs.tag }}-noicon-armeabi-v7a.apk"
 
+      # Legacy-package variant: same code as app.revanced.android.gms for apps
+      # patched for MicroG 7. Clean first: the legacyPackage property is not a
+      # tracked input, stale BuildConfig from the normal build must not leak in.
+      - name: "Build legacy universal APK"
+        run: "./gradlew --no-daemon clean :play-services-core:assembleDefaultRelease -PlegacyPackage=true"
+
+      - name: "Sign legacy universal APK"
+        id: sign_legacy_universal
+        uses: ilharp/sign-android-release@v2
+        with:
+          releaseDir: play-services-core/build/outputs/apk/default/release
+          signingKey: ${{ steps.setup_keystore.outputs.keystore_b64 }}
+          keyAlias: ${{ steps.setup_keystore.outputs.alias }}
+          keyStorePassword: ${{ steps.setup_keystore.outputs.password }}
+          keyPassword: ${{ steps.setup_keystore.outputs.key_password }}
+          buildToolsVersion: 35.0.0
+
+      - name: "Prepare legacy universal APK"
+        run: |
+          cp "${{ steps.sign_legacy_universal.outputs.signedFile }}" "dist/microg-${{ steps.version.outputs.tag }}-legacy.apk"
+
+      - name: "Build legacy ARM64 APK"
+        run: "./gradlew --no-daemon clean :play-services-core:assembleDefaultRelease -PlegacyPackage=true -Pabi=arm64-v8a"
+
+      - name: "Sign legacy ARM64 APK"
+        id: sign_legacy_arm64
+        uses: ilharp/sign-android-release@v2
+        with:
+          releaseDir: play-services-core/build/outputs/apk/default/release
+          signingKey: ${{ steps.setup_keystore.outputs.keystore_b64 }}
+          keyAlias: ${{ steps.setup_keystore.outputs.alias }}
+          keyStorePassword: ${{ steps.setup_keystore.outputs.password }}
+          keyPassword: ${{ steps.setup_keystore.outputs.key_password }}
+          buildToolsVersion: 35.0.0
+
+      - name: "Prepare legacy ARM64 APK"
+        run: |
+          cp "${{ steps.sign_legacy_arm64.outputs.signedFile }}" "dist/microg-${{ steps.version.outputs.tag }}-legacy-arm64-v8a.apk"
+
       - name: "List APKs"
         run: ls -lh dist/
 

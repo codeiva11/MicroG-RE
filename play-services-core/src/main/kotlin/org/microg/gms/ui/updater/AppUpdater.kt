@@ -1093,7 +1093,11 @@ object AppUpdater {
     ): JsonObject? {
         fun nameOf(asset: JsonObject) = asset.get("name")?.asString?.lowercase() ?: ""
         fun abiOf(asset: JsonObject) = listOf(ABI_ARM64, ABI_ARMV7).firstOrNull { nameOf(asset).contains(it) }
-        val apks = assets.mapNotNull { it.asJsonObject }.filter { nameOf(it).endsWith(".apk") }
+        // Legacy-package build (app.revanced) only takes -legacy assets, and the normal
+        // build never does: the two install side by side, an update must stay its own.
+        val legacyVariant = BuildConfig.BASE_PACKAGE_NAME == "app.revanced"
+        val apks = assets.mapNotNull { it.asJsonObject }
+            .filter { nameOf(it).endsWith(".apk") && nameOf(it).contains("-legacy") == legacyVariant }
         fun find(noicon: Boolean): JsonObject? {
             val sameVariant = apks.filter { nameOf(it).contains("noicon") == noicon }
             return sameVariant.firstOrNull { abiOf(it) == abi } ?: sameVariant.firstOrNull { abiOf(it) == null }
