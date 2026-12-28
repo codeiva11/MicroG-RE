@@ -111,8 +111,6 @@ private const val API_STATEMENT_KEY = "app.morphe.microg.api.statement"
 
 private fun isAllowedPackageName(packageName: String) =
     packageName.startsWith(MORPHE_PACKAGE_NAME_PREFIX)
-            // Clones made by the old patches carry the app.revanced. prefix.
-            || packageName.startsWith("app.revanced.")
             || packageName in ORIGINAL_PACKAGE_NAMES
             || packageName in ROM_PACKAGE_NAMES
 

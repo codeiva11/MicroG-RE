@@ -5,9 +5,7 @@
 
 buildscript {
     ext.applicationNamespace = "com.google.android.gms"
-    // Legacy variant (-PlegacyPackage=true): same code under the old package name
-    // app.revanced.android.gms, so apps patched for MicroG 7 find this MicroG.
-    ext.basePackageName = gradle.startParameter.projectProperties.get("legacyPackage") == "true" ? "app.revanced" : "app.morphe"
+    ext.basePackageName = "app.morphe"
 
     ext.cronetVersion = '102.5005.125'
     ext.wearableVersion = '0.1.1'

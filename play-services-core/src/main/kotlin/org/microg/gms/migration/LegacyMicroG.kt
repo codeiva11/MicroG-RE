@@ -132,9 +132,7 @@ object LegacyMicroG {
 
     /** If the old MicroG is installed and signed with the key of this app. */
     fun isInstalled(context: Context): Boolean =
-        // Legacy-package build: this app IS the old package, there is nothing to migrate from.
-        context.packageName != PACKAGE_NAME &&
-            context.packageManager.checkSignatures(context.packageName, PACKAGE_NAME) == PackageManager.SIGNATURE_MATCH
+        context.packageManager.checkSignatures(context.packageName, PACKAGE_NAME) == PackageManager.SIGNATURE_MATCH
 
     fun areAccountsMigrated(context: Context): Boolean = marker(context, MARKER_ACCOUNTS).exists()
 
