@@ -28,7 +28,7 @@ jobs:
 
       - name: "Add and fetch upstream"
         run: |
-          git remote add upstream https://github.com/MorpheApp/MicroG-RE.git || true
+          git remote add upstream https://github.com/MorpheApp/morphe-microg.git || true
           git fetch upstream dev --tags
           git fetch upstream main || true
 
@@ -131,9 +131,9 @@ jobs:
             git commit -m "chore: keep fork microg-release.json" || true
           fi
 
-          if grep -q 'RELEASE_JSON_URL.*MorpheApp/MicroG-RE' play-services-core/src/main/kotlin/org/microg/gms/ui/updater/AppUpdater.kt; then
+          if grep -qE 'RELEASE_JSON_URL.*MorpheApp/(MicroG-RE|morphe-microg)' play-services-core/src/main/kotlin/org/microg/gms/ui/updater/AppUpdater.kt; then
             echo "Upstream updater URL detected after merge, restoring fork URL..."
-            sed -i '/RELEASE_JSON_URL/s|MorpheApp/MicroG-RE|codeiva11/MicroG-RE|' play-services-core/src/main/kotlin/org/microg/gms/ui/updater/AppUpdater.kt
+            sed -i -E '/RELEASE_JSON_URL/s|MorpheApp/(MicroG-RE|morphe-microg)|codeiva11/MicroG-RE|' play-services-core/src/main/kotlin/org/microg/gms/ui/updater/AppUpdater.kt
             # The fork releases everything from main; both channels read main.
             sed -i 's|private const val PRERELEASE_BRANCH = "dev"|private const val PRERELEASE_BRANCH = "main"|' play-services-core/src/main/kotlin/org/microg/gms/ui/updater/AppUpdater.kt
             git add play-services-core/src/main/kotlin/org/microg/gms/ui/updater/AppUpdater.kt
